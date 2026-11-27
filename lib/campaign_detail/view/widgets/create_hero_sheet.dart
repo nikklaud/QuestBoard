@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:quest_board/auth/data/repo/abstract_auth_repo.dart';
 import 'package:quest_board/campaign_detail/cubit/campaign_detail_cubit.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class CreateHeroSheet extends StatefulWidget {
   const CreateHeroSheet({super.key, required this.campaign});
@@ -26,6 +27,7 @@ class _CreateHeroSheetState extends State<CreateHeroSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -38,7 +40,7 @@ class _CreateHeroSheetState extends State<CreateHeroSheet> {
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Hero Name'),
+              decoration: InputDecoration(labelText: l10n.heroName),
             ),
             const SizedBox(height: 16),
             FutureBuilder<Map<String, String>>(
@@ -47,8 +49,8 @@ class _CreateHeroSheetState extends State<CreateHeroSheet> {
                 final playerOptions = snapshot.data ?? {};
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedPlayerId,
-                  hint: const Text('Select Player'),
-                  decoration: const InputDecoration(labelText: 'Player'),
+                  hint: Text(l10n.selectPlayer),
+                  decoration: InputDecoration(labelText: l10n.player),
                   items: playerOptions.entries.map((entry) {
                     return DropdownMenuItem(
                       value: entry.key,
@@ -75,7 +77,7 @@ class _CreateHeroSheetState extends State<CreateHeroSheet> {
                       );
                       Navigator.pop(context);
                     },
-              child: const Text('Create Hero'),
+              child: Text(l10n.createHero),
             ),
           ],
         ),

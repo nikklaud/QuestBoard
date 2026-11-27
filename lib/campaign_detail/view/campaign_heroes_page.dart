@@ -6,6 +6,7 @@ import 'package:quest_board/auth/data/repo/abstract_auth_repo.dart';
 import 'package:quest_board/campaign_detail/cubit/campaign_detail_cubit.dart';
 import 'package:quest_board/campaign_detail/view/widgets/create_hero_sheet.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class CampaignHeroesPage extends StatefulWidget {
   const CampaignHeroesPage({
@@ -79,7 +80,7 @@ class _CampaignHeroesPageState extends State<CampaignHeroesPage> {
 
           return Scaffold(
             appBar: AppBar(
-              title: Text(campaign?.worldName ?? 'Heroes'),
+              title: Text(campaign?.worldName ?? context.l10n.heroes),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => context.goNamed('campaign_list'),
@@ -96,7 +97,7 @@ class _CampaignHeroesPageState extends State<CampaignHeroesPage> {
             body: isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : isError
-                ? Center(child: Text(state.errorMessage ?? 'Error'))
+                ? Center(child: Text(state.errorMessage ?? context.l10n.error))
                 : !isLoaded || campaign == null
                 ? const SizedBox.shrink()
                 : buildHeroesView(context, state),
@@ -124,14 +125,14 @@ class _CampaignHeroesPageState extends State<CampaignHeroesPage> {
       builder: (context, snapshot) {
         final nicknames = snapshot.data ?? {};
         if (heroes.isEmpty) {
-          return const Center(child: Text('No heroes yet'));
+          return Center(child: Text(context.l10n.noHeroesYet));
         }
         return ListView.builder(
           itemCount: heroes.length,
           itemBuilder: (context, index) {
             final hero = heroes[index];
             final playerNickname =
-                nicknames[hero.playerId] ?? 'Player not found';
+                nicknames[hero.playerId] ?? context.l10n.playerNotFound;
             return ListTile(
               title: Text(hero.name),
               subtitle: Text(playerNickname),

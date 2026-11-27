@@ -3,6 +3,7 @@ import 'package:quest_board/campaign_detail/data/model/quest.dart';
 import 'package:quest_board/campaign_list/data/model/custom_month.dart';
 import 'package:quest_board/campaign_list/data/model/day_of_week.dart';
 import 'package:quest_board/campaign_detail/view/widgets/calendar_day_cell.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class CalendarSurface extends StatelessWidget {
   const CalendarSurface({
@@ -32,10 +33,10 @@ class CalendarSurface extends StatelessWidget {
       ..sort((a, b) => a.order.compareTo(b.order));
 
     if (sortedDaysOfWeek.isEmpty) {
-      return const CalendarCard(
+      return CalendarCard(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: Text('Days of week not configured')),
+          padding: const EdgeInsets.all(24),
+          child: Center(child: Text(context.l10n.daysOfWeekNotConfigured)),
         ),
       );
     }
@@ -157,7 +158,7 @@ class CalendarMonthGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (daysOfWeek.isEmpty) {
-      return const Center(child: Text('Days of week not configured'));
+      return Center(child: Text(context.l10n.daysOfWeekNotConfigured));
     }
 
     return LayoutBuilder(

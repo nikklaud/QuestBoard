@@ -10,7 +10,10 @@ abstract class AbstractAuthRepo {
   Future<AppUser?> getCurrentUser();
   Future<String?> getPublicNicknameById(String userId);
   Future<void> logout();
-  Future<void> deleteAccount({required String nickname});
+  Future<void> deleteAccount({
+    required String nickname,
+    required String password,
+  });
   Future<void> updateUserJoinedCampaigns(
     String userId,
     List<String> campaignIds,

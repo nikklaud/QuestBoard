@@ -6,6 +6,7 @@ import 'package:quest_board/campaign_list/cubit/create_campaign_cubit.dart';
 import 'package:quest_board/campaign_list/cubit/join_campaign_cubit.dart';
 import 'package:quest_board/campaign_list/view/widgets/month_input_section.dart';
 import 'package:quest_board/campaign_list/view/widgets/weekday_input_section.dart';
+import 'package:quest_board/l10n/l10n.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class CreateCampaignBottomSheet extends StatefulWidget {
@@ -36,6 +37,7 @@ class _CreateCampaignBottomSheetState extends State<CreateCampaignBottomSheet>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -47,9 +49,9 @@ class _CreateCampaignBottomSheetState extends State<CreateCampaignBottomSheet>
           const SizedBox(height: 12),
           TabBar(
             controller: _tabController,
-            tabs: const [
-              Tab(text: 'Create Campaign'),
-              Tab(text: 'Join Campaign'),
+            tabs: [
+              Tab(text: l10n.createCampaign),
+              Tab(text: l10n.joinCampaign),
             ],
           ),
           Expanded(
@@ -122,6 +124,7 @@ class _CreateCampaignTabContentState extends State<_CreateCampaignTabContent> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return BlocConsumer<CreateCampaignCubit, CreateCampaignState>(
       listener: (context, state) {
@@ -148,7 +151,7 @@ class _CreateCampaignTabContentState extends State<_CreateCampaignTabContent> {
                 TextFormField(
                   controller: _campaignNameController,
                   decoration: InputDecoration(
-                    labelText: 'Campaign Name',
+                    labelText: l10n.campaignName,
                     prefixIcon: const Icon(Icons.book_outlined),
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,
@@ -164,7 +167,7 @@ class _CreateCampaignTabContentState extends State<_CreateCampaignTabContent> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter campaign name';
+                      return l10n.pleaseEnterCampaignName;
                     }
                     return null;
                   },
@@ -173,7 +176,7 @@ class _CreateCampaignTabContentState extends State<_CreateCampaignTabContent> {
                 TextFormField(
                   controller: _worldNameController,
                   decoration: InputDecoration(
-                    labelText: 'World Name',
+                    labelText: l10n.worldName,
                     prefixIcon: const Icon(Icons.public_outlined),
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,
@@ -189,7 +192,7 @@ class _CreateCampaignTabContentState extends State<_CreateCampaignTabContent> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter world name';
+                      return l10n.pleaseEnterWorldName;
                     }
                     return null;
                   },
@@ -209,7 +212,7 @@ class _CreateCampaignTabContentState extends State<_CreateCampaignTabContent> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Create Campaign'),
+                      : Text(l10n.createCampaign),
                 ),
               ],
             ),
@@ -256,7 +259,7 @@ class _JoinCampaignTabContentState extends State<_JoinCampaignTabContent> {
   }
 
   void _onDetect(BarcodeCapture capture) {
-    if (!_isScanning) return;
+    if (!_isScanning || capture.barcodes.isEmpty) return;
     final String? code = capture.barcodes.first.rawValue;
     if (code != null && code.isNotEmpty) {
       _isScanning = false;
@@ -272,6 +275,7 @@ class _JoinCampaignTabContentState extends State<_JoinCampaignTabContent> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final l10n = context.l10n;
 
     return BlocConsumer<JoinCampaignCubit, JoinCampaignState>(
       listener: (context, state) {
@@ -307,21 +311,49 @@ class _JoinCampaignTabContentState extends State<_JoinCampaignTabContent> {
                       child: MobileScanner(
                         controller: _scannerController,
                         onDetect: _onDetect,
+                        errorBuilder: (context, error) {
+                          final theme = Theme.of(context);
+                          final message =
+                              error.errorCode ==
+                                  MobileScannerErrorCode.permissionDenied
+                              ? l10n.cameraPermissionDenied
+                              : l10n.cameraUnavailable;
+                          return Container(
+                            color: theme.colorScheme.surfaceContainerHighest,
+                            padding: const EdgeInsets.all(24),
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.no_photography_outlined,
+                                  size: 48,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  message,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Position QR code within the frame',
-                textAlign: TextAlign.center,
-              ),
+              Text(l10n.positionQrCode, textAlign: TextAlign.center),
               const SizedBox(height: 24),
               TextFormField(
                 controller: _codeController,
                 decoration: InputDecoration(
-                  labelText: 'Invitation Code',
+                  labelText: l10n.invitationCode,
                   prefixIcon: const Icon(Icons.confirmation_number_outlined),
                   filled: true,
                   fillColor: Theme.of(
@@ -350,7 +382,7 @@ class _JoinCampaignTabContentState extends State<_JoinCampaignTabContent> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Join Campaign'),
+                    : Text(l10n.joinCampaign),
               ),
             ],
           ),

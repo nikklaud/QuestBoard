@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
 import 'package:quest_board/campaign_list/data/repo/abstract_campaign_repo.dart';
+import 'package:quest_board/l10n/l10n.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class CampaignEditSheet extends StatefulWidget {
@@ -70,7 +71,9 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to update campaign: $e')),
+            SnackBar(
+              content: Text(context.l10n.failedToUpdateCampaign(e.toString())),
+            ),
           );
         }
       }
@@ -78,24 +81,23 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
   }
 
   void _showDeleteConfirmation() {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Campaign'),
-        content: const Text(
-          'This will permanently delete the campaign and all its quests. This action cannot be undone.',
-        ),
+        title: Text(l10n.deleteCampaign),
+        content: Text(l10n.deleteCampaignConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               widget.onDelete();
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -105,6 +107,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -116,7 +119,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Edit Campaign',
+              l10n.editCampaign,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -124,8 +127,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Only campaign name and world name can be changed. '
-              'Changing months or days of week may affect existing quests.',
+              l10n.editCampaignNote,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -139,7 +141,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
                   TextFormField(
                     controller: _campaignNameController,
                     decoration: InputDecoration(
-                      labelText: 'Campaign Name',
+                      labelText: l10n.campaignName,
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest,
                       border: const UnderlineInputBorder(
@@ -154,7 +156,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter campaign name';
+                        return l10n.pleaseEnterCampaignName;
                       }
                       return null;
                     },
@@ -163,7 +165,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
                   TextFormField(
                     controller: _worldNameController,
                     decoration: InputDecoration(
-                      labelText: 'World Name',
+                      labelText: l10n.worldName,
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest,
                       border: const UnderlineInputBorder(
@@ -178,7 +180,7 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter world name';
+                        return l10n.pleaseEnterWorldName;
                       }
                       return null;
                     },
@@ -187,14 +189,14 @@ class _CampaignEditSheetState extends State<CampaignEditSheet> {
               ),
             ),
             const SizedBox(height: 24),
-            ElevatedButton(onPressed: _save, child: const Text('Save Changes')),
+            ElevatedButton(onPressed: _save, child: Text(l10n.saveChanges)),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _showDeleteConfirmation,
               icon: const Icon(Icons.delete_outline, color: Colors.red),
-              label: const Text(
-                'Delete Campaign',
-                style: TextStyle(color: Colors.red),
+              label: Text(
+                l10n.deleteCampaign,
+                style: const TextStyle(color: Colors.red),
               ),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Colors.red),

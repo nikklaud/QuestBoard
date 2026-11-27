@@ -28,33 +28,57 @@ class GoRouterRefreshStream extends ChangeNotifier {
 
 GoRouter? _router;
 
+String? resolveAuthRedirect({
+  required AuthBlocState authState,
+  required String currentPath,
+}) {
+  final isSplash = currentPath == '/splash';
+  final isAuthRoute = currentPath == '/login' || currentPath == '/registration';
+
+  if (authState is AuthBlocInitial) {
+    return isSplash ? null : '/splash';
+  }
+
+  if (authState is AuthLoading) {
+    return null;
+  }
+
+  final isLoggedIn = authState is AuthAuthenticated;
+
+  if (!isLoggedIn) {
+    return isAuthRoute ? null : '/login';
+  }
+
+  if (isSplash || isAuthRoute) {
+    return '/';
+  }
+
+  return null;
+}
+
+class _SplashPage extends StatelessWidget {
+  const _SplashPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
+}
+
 GoRouter getRouter({required AuthBloc authBloc}) {
   _router ??= GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
     refreshListenable: GoRouterRefreshStream(authBloc.stream),
-    redirect: (context, state) {
-      final authState = authBloc.state;
-      final isLoading =
-          authState is AuthLoading || authState is AuthBlocInitial;
-      final loggedIn = authState is AuthAuthenticated;
-      final loggingIn =
-          state.uri.path == '/login' || state.uri.path == '/registration';
-
-      if (isLoading) {
-        return null;
-      }
-
-      if (!loggedIn && !loggingIn) {
-        return '/login';
-      }
-
-      if (loggedIn && loggingIn) {
-        return '/';
-      }
-
-      return null;
-    },
+    redirect: (context, state) => resolveAuthRedirect(
+      authState: authBloc.state,
+      currentPath: state.uri.path,
+    ),
     routes: [
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        builder: (context, state) => const _SplashPage(),
+      ),
       GoRoute(
         path: '/',
         name: 'campaign_list',

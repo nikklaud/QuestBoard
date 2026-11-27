@@ -26,4 +26,13 @@ class AuthAuthenticated extends AuthBlocState {
   List<Object?> get props => [user];
 }
 
+class AuthActionFailure extends AuthAuthenticated {
+  final String message;
+
+  AuthActionFailure(super.user, this.message);
+
+  @override
+  List<Object?> get props => [user, message];
+}
+
 class AuthUnauthenticated extends AuthBlocState {}

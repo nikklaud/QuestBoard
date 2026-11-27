@@ -28,7 +28,7 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> {
         emit(AuthAuthenticated(user));
       } catch (e) {
         GetIt.I<Talker>().error(e.toString());
-        emit(AuthFailure(e.toString()));
+        emit(AuthFailure(_mapAuthError(e)));
       }
     });
     //  register
@@ -44,7 +44,7 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> {
         emit(AuthAuthenticated(user));
         GetIt.I<Talker>().debug('User: ${user.nickname} succesfull registered');
       } catch (e) {
-        emit(AuthFailure(e.toString()));
+        emit(AuthFailure(_mapAuthError(e)));
         GetIt.I<Talker>().error(e.toString());
       }
     });
@@ -61,35 +61,85 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> {
         }
       } catch (e) {
         GetIt.I<Talker>().error('CheckAuthStatusRequest failed: $e');
-        emit(AuthFailure(e.toString()));
+        emit(AuthFailure(_mapAuthError(e)));
       }
     });
 
     //Logout
     on<LogoutRequest>((event, emit) async {
+      final previousUser = state is AuthAuthenticated
+          ? (state as AuthAuthenticated).user
+          : null;
       try {
         await GetIt.I<AbstractAuthRepo>().logout();
         emit(AuthUnauthenticated());
       } catch (e) {
-        emit(AuthFailure(e.toString()));
         GetIt.I<Talker>().error(e.toString());
+        if (previousUser != null) {
+          emit(AuthActionFailure(previousUser, _mapAuthError(e)));
+        } else {
+          emit(AuthFailure(_mapAuthError(e)));
+        }
       }
     });
 
     on<DeleteAccountRequest>((event, emit) async {
+      final previousUser = state is AuthAuthenticated
+          ? (state as AuthAuthenticated).user
+          : null;
       emit(AuthLoading());
       try {
         await GetIt.I<AbstractAuthRepo>().deleteAccount(
           nickname: event.nickname,
+          password: event.password,
         );
         emit(AuthUnauthenticated());
       } catch (e) {
         GetIt.I<Talker>().error('Account deletion failed: $e');
-        emit(AuthFailure(e.toString()));
+        final message = _mapAuthError(e);
+        if (previousUser != null) {
+          emit(AuthActionFailure(previousUser, message));
+        } else {
+          emit(AuthFailure(message));
+        }
       }
     });
 
     // Initial auth check
     Future.microtask(() => add(CheckAuthStatusRequest()));
+  }
+
+  String _mapAuthError(Object error) {
+    if (error is FirebaseAuthException) {
+      switch (error.code) {
+        case 'invalid-email':
+          return 'Please enter a valid email address.';
+        case 'user-disabled':
+          return 'This account has been disabled.';
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          return 'Invalid email or password.';
+        case 'email-already-in-use':
+          return 'An account with this email already exists.';
+        case 'weak-password':
+          return 'Password is too weak. Please choose a stronger password.';
+        case 'too-many-requests':
+          return 'Too many attempts. Please try again later.';
+        case 'network-request-failed':
+          return 'Network error. Please check your internet connection.';
+        case 'requires-recent-login':
+          return 'Please re-enter your password to confirm this action.';
+        default:
+          return error.message ?? 'Authentication error. Please try again.';
+      }
+    }
+    if (error is ArgumentError && error.message != null) {
+      return error.message.toString();
+    }
+    if (error is StateError) {
+      return error.message;
+    }
+    return 'Something went wrong. Please try again.';
   }
 }

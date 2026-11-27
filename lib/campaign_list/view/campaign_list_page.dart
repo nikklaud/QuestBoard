@@ -14,6 +14,7 @@ import 'package:quest_board/campaign_list/view/invite_campaign_sheet.dart';
 import 'package:quest_board/campaign_list/view/widgets/campaign_card.dart';
 import 'package:quest_board/campaign_list/view/widgets/campaign_edit_sheet.dart';
 import 'package:quest_board/campaign_list/view/widgets/empty_state.dart';
+import 'package:quest_board/l10n/l10n.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class CampaignListPage extends StatefulWidget {
@@ -152,13 +153,13 @@ class _CampaignListPageState extends State<CampaignListPage> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Player removed successfully')),
+        SnackBar(content: Text(context.l10n.playerRemovedSuccess)),
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.errorWithDetails(e.toString()))),
+        );
       }
     }
   }
@@ -173,13 +174,15 @@ class _CampaignListPageState extends State<CampaignListPage> {
         _campaignListCubit.refresh(authState.user.id);
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Campaign deleted successfully')),
+        SnackBar(content: Text(context.l10n.campaignDeletedSuccess)),
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error deleting campaign: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.errorDeletingCampaign(e.toString())),
+          ),
+        );
       }
     }
   }
@@ -210,6 +213,7 @@ class _CampaignListPageState extends State<CampaignListPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return BlocListener<AuthBloc, AuthBlocState>(
       listener: (context, state) {
         if (state is AuthAuthenticated) {
@@ -225,14 +229,14 @@ class _CampaignListPageState extends State<CampaignListPage> {
         builder: (context, authState) {
           return Scaffold(
             appBar: AppBar(
-              title: const Text('Quest Board', textAlign: TextAlign.center),
+              title: Text(l10n.appTitle, textAlign: TextAlign.center),
               actions: [
                 IconButton(
                   onPressed: () {
                     context.pushNamed('settings');
                   },
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Settings',
+                  tooltip: l10n.settings,
                 ),
               ],
             ),
@@ -252,11 +256,11 @@ class _CampaignListPageState extends State<CampaignListPage> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text('Error: ${state.message}'),
+                                Text(l10n.errorWithDetails(state.message)),
                                 const SizedBox(height: 16),
                                 ElevatedButton(
                                   onPressed: _refreshCampaigns,
-                                  child: const Text('Retry'),
+                                  child: Text(l10n.retry),
                                 ),
                               ],
                             ),
@@ -279,7 +283,7 @@ class _CampaignListPageState extends State<CampaignListPage> {
                               padding: const EdgeInsets.all(16),
                               children: [
                                 Text(
-                                  'My Campaigns',
+                                  l10n.myCampaigns,
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -292,7 +296,7 @@ class _CampaignListPageState extends State<CampaignListPage> {
                                     ),
                                     child: Center(
                                       child: Text(
-                                        'No campaigns created yet',
+                                        l10n.noCampaignsCreatedYet,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: theme
@@ -348,7 +352,7 @@ class _CampaignListPageState extends State<CampaignListPage> {
                                   ),
                                 const SizedBox(height: 32),
                                 Text(
-                                  'Joined Campaigns',
+                                  l10n.joinedCampaigns,
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -361,7 +365,7 @@ class _CampaignListPageState extends State<CampaignListPage> {
                                     ),
                                     child: Center(
                                       child: Text(
-                                        "You haven't joined any campaigns",
+                                        l10n.noCampaignsJoinedYet,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: theme
@@ -400,7 +404,7 @@ class _CampaignListPageState extends State<CampaignListPage> {
                           );
                         }
 
-                        return const Center(child: Text('Loading...'));
+                        return Center(child: Text(l10n.loading));
                       },
                     ),
                   )
@@ -409,14 +413,14 @@ class _CampaignListPageState extends State<CampaignListPage> {
                       if (authState is AuthBlocInitial) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return const Center(
-                        child: Text('Please log in to view campaigns'),
+                      return Center(
+                        child: Text(l10n.pleaseLoginToViewCampaigns),
                       );
                     },
                   ),
             floatingActionButton: FloatingActionButton(
               onPressed: _onCreateCampaignPressed,
-              tooltip: 'Create Campaign',
+              tooltip: l10n.createCampaign,
               child: const Icon(Icons.add),
             ),
           );

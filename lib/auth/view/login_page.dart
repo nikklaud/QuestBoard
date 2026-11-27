@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quest_board/auth/bloc/auth_bloc.dart';
+import 'package:quest_board/l10n/l10n.dart';
+import 'package:quest_board/settings/cubit/locale_cubit.dart';
 import 'package:quest_board/settings/cubit/theme_cubit.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -29,11 +31,30 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    bool isDarkTheme =
+    final l10n = context.l10n;
+    final isDarkTheme =
         context.watch<ThemeCubit>().state.brightness == Brightness.dark;
+    final currentLocale = context.watch<LocaleCubit>().state.locale;
     return Scaffold(
       appBar: AppBar(
         actions: [
+          PopupMenuButton<Locale>(
+            tooltip: l10n.language,
+            icon: const Icon(Icons.language_outlined),
+            initialValue: currentLocale,
+            onSelected: (locale) =>
+                context.read<LocaleCubit>().setLocale(locale),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: const Locale('en'),
+                child: Text(l10n.languageEnglish),
+              ),
+              PopupMenuItem(
+                value: const Locale('ru'),
+                child: Text(l10n.languageRussian),
+              ),
+            ],
+          ),
           IconButton(
             onPressed: () {
               context.read<ThemeCubit>().setThemeBrightness(
@@ -51,7 +72,7 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Form(
               key: _formKey,
               child: Column(
@@ -59,7 +80,7 @@ class _LoginPageState extends State<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Login',
+                    l10n.login,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -73,8 +94,8 @@ class _LoginPageState extends State<LoginPage> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.mail_outline),
+                      labelText: l10n.email,
+                      prefixIcon: const Icon(Icons.mail_outline),
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest,
                       border: const UnderlineInputBorder(
@@ -89,12 +110,12 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
+                        return l10n.enterEmailError;
                       }
                       if (!RegExp(
-                        r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                      ).hasMatch(value)) {
-                        return 'Enter a valid email';
+                        r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$',
+                      ).hasMatch(value.trim())) {
+                        return l10n.validEmailError;
                       }
                       return null;
                     },
@@ -107,7 +128,7 @@ class _LoginPageState extends State<LoginPage> {
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) {},
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: l10n.password,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -135,10 +156,10 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
+                        return l10n.enterPasswordError;
                       }
                       if (value.length < 8) {
-                        return 'Password must be at least 8 characters';
+                        return l10n.passwordMinLengthError;
                       }
                       return null;
                     },
@@ -149,7 +170,9 @@ class _LoginPageState extends State<LoginPage> {
                       if (state is AuthAuthenticated) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Welcome ${state.user.nickname}'),
+                            content: Text(
+                              l10n.welcomeUser(state.user.nickname),
+                            ),
                           ),
                         );
                         GetIt.I<Talker>().debug(
@@ -191,7 +214,7 @@ class _LoginPageState extends State<LoginPage> {
                           disabledForegroundColor: theme.colorScheme.onPrimary,
                         ),
                         child: Text(
-                          isLoading ? "Loading..." : "Login",
+                          isLoading ? l10n.loading : l10n.login,
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: theme.colorScheme.onPrimary,
                             fontWeight: FontWeight.bold,
@@ -204,13 +227,13 @@ class _LoginPageState extends State<LoginPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Don't have account?"),
+                      Text(l10n.dontHaveAccount),
                       TextButton(
                         onPressed: () {
                           context.goNamed('registration');
                           GetIt.I<Talker>().debug("Go to registration page");
                         },
-                        child: const Text("Registration"),
+                        child: Text(l10n.registration),
                       ),
                     ],
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quest_board/campaign_list/cubit/create_campaign_cubit.dart';
 import 'package:quest_board/campaign_list/view/widgets/month_card.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class MonthInputSection extends StatefulWidget {
   const MonthInputSection({super.key});
@@ -60,11 +61,12 @@ class _MonthInputSectionState extends State<MonthInputSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Months',
+          l10n.months,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -79,7 +81,7 @@ class _MonthInputSectionState extends State<MonthInputSection> {
                 child: TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
-                    labelText: 'Month name',
+                    labelText: l10n.monthName,
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,
                     border: const OutlineInputBorder(
@@ -94,7 +96,7 @@ class _MonthInputSectionState extends State<MonthInputSection> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Required';
+                      return l10n.requiredField;
                     }
                     return null;
                   },
@@ -106,7 +108,7 @@ class _MonthInputSectionState extends State<MonthInputSection> {
                   controller: _daysController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Days',
+                    labelText: l10n.days,
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,
                     border: const OutlineInputBorder(
@@ -121,11 +123,11 @@ class _MonthInputSectionState extends State<MonthInputSection> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Required';
+                      return l10n.requiredField;
                     }
                     final days = int.tryParse(value);
                     if (days == null || days < 1 || days > 128) {
-                      return '1-128 days required';
+                      return l10n.daysRangeError;
                     }
                     return null;
                   },
@@ -148,7 +150,7 @@ class _MonthInputSectionState extends State<MonthInputSection> {
           builder: (context, state) {
             if (state.months.isEmpty) {
               return Text(
-                'No months added yet',
+                l10n.noMonthsAddedYet,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

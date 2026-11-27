@@ -7,6 +7,7 @@ class SettingsRepo extends AbstractSettingsRepo {
   SettingsRepo({required this.preferences});
 
   static const _isDarkThemeSelectedKey = 'dark_theme_selected';
+  static const _localeCodeKey = 'locale_code';
 
   @override
   Future<void> setDarkThemeSelected(bool selected) async {
@@ -17,5 +18,15 @@ class SettingsRepo extends AbstractSettingsRepo {
   bool isDarkThemeSelected() {
     final value = preferences.getBool(_isDarkThemeSelectedKey);
     return value ?? false;
+  }
+
+  @override
+  String? getLocaleCode() {
+    return preferences.getString(_localeCodeKey);
+  }
+
+  @override
+  Future<void> setLocaleCode(String localeCode) async {
+    await preferences.setString(_localeCodeKey, localeCode);
   }
 }

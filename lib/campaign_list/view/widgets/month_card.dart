@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quest_board/campaign_list/data/model/custom_month.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class MonthCard extends StatelessWidget {
   final CustomMonth month;
@@ -35,7 +36,7 @@ class MonthCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${month.daysCount} days',
+                  context.l10n.daysCount(month.daysCount),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

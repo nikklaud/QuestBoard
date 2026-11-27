@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quest_board/campaign_detail/cubit/campaign_detail_cubit.dart';
 import 'package:quest_board/campaign_detail/data/model/hero.dart';
 import 'package:quest_board/campaign_list/data/model/custom_month.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class CreateQuestSheet extends StatefulWidget {
   const CreateQuestSheet({
@@ -52,6 +53,7 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -65,14 +67,16 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
             children: [
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
-                validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                decoration: InputDecoration(labelText: l10n.title),
+                validator: (v) =>
+                    v?.isEmpty ?? true ? l10n.requiredField : null,
               ),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
+                decoration: InputDecoration(labelText: l10n.description),
                 maxLines: 3,
-                validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                validator: (v) =>
+                    v?.isEmpty ?? true ? l10n.requiredField : null,
               ),
               const SizedBox(height: 16),
               buildDateDropdowns(),
@@ -87,7 +91,7 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
                 },
               ),
               const SizedBox(height: 16),
-              ElevatedButton(onPressed: _save, child: const Text('Create')),
+              ElevatedButton(onPressed: _save, child: Text(l10n.create)),
             ],
           ),
         ),
@@ -96,14 +100,15 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
   }
 
   Widget buildDateDropdowns() {
+    final l10n = context.l10n;
     return Column(
       children: [
-        const Text('Start Date'),
+        Text(l10n.startDate),
         Row(
           children: [
             Expanded(
               child: DropdownMenu<int>(
-                hintText: 'Month',
+                hintText: l10n.month,
                 initialSelection: _startMonthIndex,
                 dropdownMenuEntries: widget.months.asMap().entries.map((e) {
                   return DropdownMenuEntry(value: e.key, label: e.value.name);
@@ -114,7 +119,7 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
             const SizedBox(width: 8),
             Expanded(
               child: DropdownMenu<int>(
-                hintText: 'Day',
+                hintText: l10n.day,
                 initialSelection: _startDay,
                 dropdownMenuEntries:
                     List.generate(
@@ -131,12 +136,12 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
           ],
         ),
         const SizedBox(height: 8),
-        const Text('End Date'),
+        Text(l10n.endDate),
         Row(
           children: [
             Expanded(
               child: DropdownMenu<int>(
-                hintText: 'Month',
+                hintText: l10n.month,
                 initialSelection: _endMonthIndex,
                 dropdownMenuEntries: widget.months.asMap().entries.map((e) {
                   return DropdownMenuEntry(value: e.key, label: e.value.name);
@@ -147,7 +152,7 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
             const SizedBox(width: 8),
             Expanded(
               child: DropdownMenu<int>(
-                hintText: 'Day',
+                hintText: l10n.day,
                 initialSelection: _endDay,
                 dropdownMenuEntries:
                     List.generate(
@@ -179,9 +184,7 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
 
       if (endAbsolute < startAbsolute) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('End date must not be before start date'),
-          ),
+          SnackBar(content: Text(context.l10n.endDateBeforeStartError)),
         );
         return;
       }
@@ -199,9 +202,11 @@ class _CreateQuestSheetState extends State<CreateQuestSheet> {
         if (mounted) Navigator.of(context).pop();
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Failed to create quest: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.failedToCreateQuest(e.toString())),
+            ),
+          );
         }
       }
     }
@@ -223,7 +228,7 @@ class HeroMultiSelect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (heroes.isEmpty) {
-      return const Text('No heroes available');
+      return Text(context.l10n.noHeroesAvailable);
     }
 
     return Wrap(

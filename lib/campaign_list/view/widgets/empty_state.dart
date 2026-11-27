@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class EmptyState extends StatelessWidget {
   final VoidCallback onCreateCampaign;
@@ -8,6 +9,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Center(
       child: Padding(
@@ -22,7 +24,7 @@ class EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No campaigns yet',
+              l10n.noCampaignsYet,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -30,7 +32,7 @@ class EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Create your first campaign and start your adventure',
+              l10n.createFirstCampaignSubtitle,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -40,7 +42,7 @@ class EmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onCreateCampaign,
               icon: const Icon(Icons.add),
-              label: const Text('Create Campaign'),
+              label: Text(l10n.createCampaign),
             ),
           ],
         ),

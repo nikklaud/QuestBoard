@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quest_board/campaign_detail/data/model/quest.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class QuestPreviewSection extends StatelessWidget {
   const QuestPreviewSection({
@@ -22,7 +23,7 @@ class QuestPreviewSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'События месяца',
+          context.l10n.monthEvents,
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -48,9 +49,9 @@ class QuestPreviewCard extends StatelessWidget {
   final Quest quest;
   final Campaign campaign;
 
-  String monthName(int monthIndex) {
+  String monthName(BuildContext context, int monthIndex) {
     if (monthIndex < 0 || monthIndex >= campaign.months.length) {
-      return 'Deleted';
+      return context.l10n.deleted;
     }
 
     return campaign.months[monthIndex].name;
@@ -107,7 +108,7 @@ class QuestPreviewCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${monthName(quest.startMonthIndex)} ${quest.startDayNumber} - ${monthName(quest.endMonthIndex)} ${quest.endDayNumber}',
+                    '${monthName(context, quest.startMonthIndex)} ${quest.startDayNumber} - ${monthName(context, quest.endMonthIndex)} ${quest.endDayNumber}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: const Color(0xFF9A9A9A),
                     ),

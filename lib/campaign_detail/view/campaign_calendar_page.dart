@@ -12,6 +12,7 @@ import 'package:quest_board/campaign_detail/view/widgets/quest_list_tile.dart';
 import 'package:quest_board/campaign_detail/view/widgets/quest_preview_card.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
 import 'package:quest_board/campaign_list/data/model/custom_month.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class CampaignCalendarPage extends StatefulWidget {
   const CampaignCalendarPage({
@@ -129,9 +130,9 @@ class _CampaignCalendarPageState extends State<CampaignCalendarPage> {
       context: context,
       builder: (context) {
         if (quests.isEmpty) {
-          return const SizedBox(
+          return SizedBox(
             height: 200,
-            child: Center(child: Text('No quests on this day')),
+            child: Center(child: Text(context.l10n.noQuestsOnThisDay)),
           );
         }
 
@@ -175,7 +176,7 @@ class _CampaignCalendarPageState extends State<CampaignCalendarPage> {
 
           return Scaffold(
             appBar: AppBar(
-              title: Text(campaign?.worldName ?? 'Calendar'),
+              title: Text(campaign?.worldName ?? context.l10n.calendar),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => context.goNamed('campaign_list'),
@@ -192,7 +193,7 @@ class _CampaignCalendarPageState extends State<CampaignCalendarPage> {
             body: isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : isError
-                ? Center(child: Text(state.errorMessage ?? 'Error'))
+                ? Center(child: Text(state.errorMessage ?? context.l10n.error))
                 : !isLoaded || campaign == null
                 ? const SizedBox.shrink()
                 : buildCalendarView(context, state, campaign),
@@ -228,9 +229,7 @@ class _CampaignCalendarPageState extends State<CampaignCalendarPage> {
       ..sort((a, b) => a.order.compareTo(b.order));
 
     if (sortedMonths.isEmpty) {
-      return const Center(
-        child: Text('No months configured for this campaign'),
-      );
+      return Center(child: Text(context.l10n.noMonthsConfigured));
     }
 
     if (_currentMonthIndex < 0) {

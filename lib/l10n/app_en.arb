@@ -1,0 +1,172 @@
+{
+  "@@locale": "en",
+  "appTitle": "Quest Board",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "close": "Close",
+  "retry": "Retry",
+  "loading": "Loading...",
+  "error": "Error",
+  "errorWithDetails": "Error: {details}",
+  "@errorWithDetails": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "requiredField": "Required",
+  "deleted": "Deleted",
+
+  "login": "Login",
+  "registration": "Registration",
+  "email": "Email",
+  "password": "Password",
+  "repeatPassword": "Repeat password",
+  "nickname": "Nickname",
+  "enterEmailError": "Please enter your email",
+  "validEmailError": "Enter a valid email",
+  "enterPasswordError": "Please enter your password",
+  "passwordMinLengthError": "Password must be at least 8 characters",
+  "enterNicknameError": "Please enter your nickname",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "welcomeUser": "Welcome {nickname}",
+  "@welcomeUser": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "dontHaveAccount": "Don't have an account?",
+  "alreadyHaveAccount": "Already have an account?",
+  "privacyPolicy": "Privacy Policy",
+  "couldNotOpenPrivacyPolicy": "Could not open Privacy Policy",
+
+  "settings": "Settings",
+  "logout": "Logout",
+  "deleteAccount": "Delete account",
+  "darkTheme": "Dark theme",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageRussian": "Русский",
+  "deleteAccountDialogTitle": "Delete account?",
+  "deleteAccountDialogBody": "This permanently deletes your account, profile, and owned campaigns. This action cannot be undone.",
+  "deleteAccountConfirmPrompt": "Type \"{nickname}\" and your password to confirm.",
+  "@deleteAccountConfirmPrompt": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "yourNickname": "Your nickname",
+  "yourPassword": "Your password",
+  "nicknameDoesNotMatch": "Nickname does not match",
+
+  "myCampaigns": "My Campaigns",
+  "joinedCampaigns": "Joined Campaigns",
+  "noCampaignsCreatedYet": "No campaigns created yet",
+  "noCampaignsJoinedYet": "You haven't joined any campaigns",
+  "noCampaignsYet": "No campaigns yet",
+  "createFirstCampaignSubtitle": "Create your first campaign and start your adventure",
+  "createCampaign": "Create Campaign",
+  "joinCampaign": "Join Campaign",
+  "pleaseLoginToViewCampaigns": "Please log in to view campaigns",
+  "playerRemovedSuccess": "Player removed successfully",
+  "campaignDeletedSuccess": "Campaign deleted successfully",
+  "errorDeletingCampaign": "Error deleting campaign: {details}",
+  "@errorDeletingCampaign": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "players": "Players",
+  "owner": "Owner",
+  "unknown": "Unknown",
+  "removePlayer": "Remove player",
+  "unnamedCampaign": "Unnamed Campaign",
+  "unknownWorld": "Unknown World",
+  "playersCount": "{count, plural, =1{1 player} other{{count} players}}",
+  "@playersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invite": "Invite",
+  "edit": "Edit",
+  "editCampaign": "Edit Campaign",
+  "editCampaignNote": "Only campaign name and world name can be changed. Changing months or days of week may affect existing quests.",
+  "campaignName": "Campaign Name",
+  "pleaseEnterCampaignName": "Please enter campaign name",
+  "worldName": "World Name",
+  "pleaseEnterWorldName": "Please enter world name",
+  "saveChanges": "Save Changes",
+  "deleteCampaign": "Delete Campaign",
+  "deleteCampaignConfirmBody": "This will permanently delete the campaign and all its quests. This action cannot be undone.",
+  "failedToUpdateCampaign": "Failed to update campaign: {details}",
+  "@failedToUpdateCampaign": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteToCampaign": "Invite to Campaign",
+  "invitationCode": "Invitation Code",
+  "copyCode": "Copy Code",
+  "invitationCodeCopied": "Invitation code copied to clipboard",
+  "positionQrCode": "Position QR code within the frame",
+  "cameraPermissionDenied": "Camera permission is needed to scan QR codes. You can still enter the invitation code manually below.",
+  "cameraUnavailable": "Camera is unavailable. You can enter the invitation code manually below.",
+  "months": "Months",
+  "monthName": "Month name",
+  "days": "Days",
+  "daysRangeError": "1-128 days required",
+  "noMonthsAddedYet": "No months added yet",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysOfWeek": "Days of Week",
+  "dayName": "Day name",
+  "noDaysAddedYet": "No days added yet",
+
+  "calendar": "Calendar",
+  "heroes": "Heroes",
+  "noQuestsOnThisDay": "No quests on this day",
+  "noMonthsConfigured": "No months configured for this campaign",
+  "daysOfWeekNotConfigured": "Days of week not configured",
+  "monthEvents": "Month Events",
+  "noHeroesYet": "No heroes yet",
+  "playerNotFound": "Player not found",
+  "heroName": "Hero Name",
+  "selectPlayer": "Select Player",
+  "player": "Player",
+  "createHero": "Create Hero",
+  "title": "Title",
+  "description": "Description",
+  "create": "Create",
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "month": "Month",
+  "day": "Day",
+  "endDateBeforeStartError": "End date must not be before start date",
+  "failedToCreateQuest": "Failed to create quest: {details}",
+  "@failedToCreateQuest": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "noHeroesAvailable": "No heroes available"
+}

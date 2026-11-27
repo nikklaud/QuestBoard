@@ -14,7 +14,9 @@ import 'package:quest_board/campaign_detail/data/repo/quest_repo.dart';
 import 'package:quest_board/campaign_list/data/repo/abstract_campaign_repo.dart';
 import 'package:quest_board/campaign_list/data/repo/campaign_repo.dart';
 import 'package:quest_board/firebase_options.dart';
+import 'package:quest_board/l10n/l10n.dart';
 import 'package:quest_board/router.dart';
+import 'package:quest_board/settings/cubit/locale_cubit.dart';
 import 'package:quest_board/settings/cubit/theme_cubit.dart';
 import 'package:quest_board/settings/data/repo/abstract_settings_repo.dart';
 import 'package:quest_board/settings/data/repo/settings_repo.dart';
@@ -73,13 +75,26 @@ class MyApp extends StatelessWidget {
           create: (_) =>
               ThemeCubit(settingsRepo: GetIt.I<AbstractSettingsRepo>()),
         ),
+        BlocProvider(
+          create: (_) =>
+              LocaleCubit(settingsRepo: GetIt.I<AbstractSettingsRepo>()),
+        ),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, state) {
-          return MaterialApp.router(
-            title: 'QuestBoard',
-            theme: state.brightness == Brightness.dark ? darkTheme : lightTheme,
-            routerConfig: getRouter(authBloc: authBloc),
+        builder: (context, themeState) {
+          return BlocBuilder<LocaleCubit, LocaleState>(
+            builder: (context, localeState) {
+              return MaterialApp.router(
+                onGenerateTitle: (context) => context.l10n.appTitle,
+                locale: localeState.locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                theme: themeState.brightness == Brightness.dark
+                    ? darkTheme
+                    : lightTheme,
+                routerConfig: getRouter(authBloc: authBloc),
+              );
+            },
           );
         },
       ),

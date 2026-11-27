@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quest_board/auth/bloc/auth_bloc.dart';
+import 'package:quest_board/l10n/l10n.dart';
+import 'package:quest_board/legal_links.dart';
+import 'package:quest_board/settings/cubit/locale_cubit.dart';
 import 'package:quest_board/settings/cubit/theme_cubit.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -12,51 +15,60 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   Future<void> _confirmAccountDeletion(String nickname) async {
-    final confirmed = await showDialog<bool>(
+    final password = await showDialog<String>(
       context: context,
       useRootNavigator: true,
       barrierDismissible: true,
       builder: (_) => _DeleteAccountDialog(nickname: nickname),
     );
 
-    if (confirmed == true && mounted) {
-      context.read<AuthBloc>().add(DeleteAccountRequest(nickname: nickname));
+    if (password != null && password.isNotEmpty && mounted) {
+      context.read<AuthBloc>().add(
+        DeleteAccountRequest(nickname: nickname, password: password),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final isDarkTheme =
         context.watch<ThemeCubit>().state.brightness == Brightness.dark;
+    final currentLocale = context.watch<LocaleCubit>().state.locale;
     final authState = context.watch<AuthBloc>().state;
     final nickname = authState is AuthAuthenticated
         ? authState.user.nickname
         : null;
     return BlocListener<AuthBloc, AuthBlocState>(
       listener: (context, state) {
-        if (state is AuthFailure && context.mounted) {
+        final errorMessage = switch (state) {
+          AuthActionFailure(:final message) => message,
+          AuthFailure(:final message) => message,
+          _ => null,
+        };
+        if (errorMessage != null && context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
+          ).showSnackBar(SnackBar(content: Text(errorMessage)));
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Settings')),
+        appBar: AppBar(title: Text(l10n.settings)),
         body: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
             child: Column(
               children: [
                 Container(
-                  height: 65,
+                  constraints: const BoxConstraints(minHeight: 65),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0,
                     vertical: 12.0,
                   ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(15),
                       topRight: Radius.circular(15),
                       bottomLeft: Radius.circular(5),
@@ -69,7 +81,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(width: 15),
                       Expanded(
                         child: Text(
-                          'Logout',
+                          l10n.logout,
                           style: theme.textTheme.titleLarge,
                         ),
                       ),
@@ -84,7 +96,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 const SizedBox(height: 5),
                 Container(
-                  height: 65,
+                  constraints: const BoxConstraints(minHeight: 65),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0,
                     vertical: 12.0,
@@ -102,7 +114,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(width: 15),
                       Expanded(
                         child: Text(
-                          'Delete account',
+                          l10n.deleteAccount,
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: theme.colorScheme.error,
                           ),
@@ -123,14 +135,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 const SizedBox(height: 5),
                 Container(
-                  height: 65,
+                  constraints: const BoxConstraints(minHeight: 65),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0,
                     vertical: 12.0,
                   ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.all(Radius.circular(5)),
+                    borderRadius: const BorderRadius.all(Radius.circular(5)),
                   ),
                   child: Row(
                     children: [
@@ -138,7 +150,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(width: 15),
                       Expanded(
                         child: Text(
-                          'Dark theme',
+                          l10n.darkTheme,
                           style: theme.textTheme.titleLarge,
                         ),
                       ),
@@ -155,19 +167,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 const SizedBox(height: 5),
                 Container(
-                  height: 65,
+                  constraints: const BoxConstraints(minHeight: 65),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0,
                     vertical: 12.0,
                   ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(5),
-                      topRight: Radius.circular(5),
-                      bottomLeft: Radius.circular(15),
-                      bottomRight: Radius.circular(15),
-                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(5)),
                   ),
                   child: Row(
                     children: [
@@ -175,17 +182,66 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(width: 15),
                       Expanded(
                         child: Text(
-                          'Language',
+                          l10n.language,
                           style: theme.textTheme.titleLarge,
                         ),
                       ),
-                      PopupMenuButton(
-                        icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(child: Text('English')),
-                        ],
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<Locale>(
+                          value: currentLocale,
+                          onChanged: (locale) {
+                            if (locale != null) {
+                              context.read<LocaleCubit>().setLocale(locale);
+                            }
+                          },
+                          items: [
+                            DropdownMenuItem(
+                              value: const Locale('en'),
+                              child: Text(l10n.languageEnglish),
+                            ),
+                            DropdownMenuItem(
+                              value: const Locale('ru'),
+                              child: Text(l10n.languageRussian),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Material(
+                  color: theme.colorScheme.surfaceContainer,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(5),
+                    topRight: Radius.circular(5),
+                    bottomLeft: Radius.circular(15),
+                    bottomRight: Radius.circular(15),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => openPrivacyPolicy(context),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 65),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 12.0,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.privacy_tip_outlined),
+                          const SizedBox(width: 15),
+                          Expanded(
+                            child: Text(
+                              l10n.privacyPolicy,
+                              style: theme.textTheme.titleLarge,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.open_in_new_outlined),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -207,58 +263,96 @@ class _DeleteAccountDialog extends StatefulWidget {
 }
 
 class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
-  late final TextEditingController _controller;
-  String? _validationError;
+  late final TextEditingController _nicknameController;
+  late final TextEditingController _passwordController;
+  String? _nicknameError;
+  String? _passwordError;
+  bool _isPasswordVisible = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
+    _nicknameController = TextEditingController();
+    _passwordController = TextEditingController();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _nicknameController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   void _onConfirm() {
-    if (_controller.text.trim() == widget.nickname) {
-      Navigator.of(context, rootNavigator: true).pop(true);
-    } else {
-      setState(() => _validationError = 'Nickname does not match');
+    final l10n = context.l10n;
+    final nicknameMatches = _nicknameController.text.trim() == widget.nickname;
+    final password = _passwordController.text;
+    final hasPassword = password.trim().isNotEmpty;
+
+    if (nicknameMatches && hasPassword) {
+      Navigator.of(context, rootNavigator: true).pop(password);
+      return;
     }
+
+    setState(() {
+      _nicknameError = nicknameMatches ? null : l10n.nicknameDoesNotMatch;
+      _passwordError = hasPassword ? null : l10n.enterPasswordError;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       icon: Icon(
         Icons.warning_amber_rounded,
         color: Theme.of(context).colorScheme.error,
       ),
-      title: const Text('Delete account?'),
+      title: Text(l10n.deleteAccountDialogTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'This permanently deletes your account and profile. This action cannot be undone.',
-            ),
+            Text(l10n.deleteAccountDialogBody),
             const SizedBox(height: 16),
-            Text('Type "${widget.nickname}" to confirm.'),
+            Text(l10n.deleteAccountConfirmPrompt(widget.nickname)),
             const SizedBox(height: 8),
             TextField(
-              controller: _controller,
-              textInputAction: TextInputAction.done,
+              controller: _nicknameController,
+              textInputAction: TextInputAction.next,
               decoration: InputDecoration(
-                labelText: 'Your nickname',
-                errorText: _validationError,
+                labelText: l10n.yourNickname,
+                errorText: _nicknameError,
               ),
               onChanged: (_) {
-                if (_validationError != null) {
-                  setState(() => _validationError = null);
+                if (_nicknameError != null) {
+                  setState(() => _nicknameError = null);
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _passwordController,
+              obscureText: !_isPasswordVisible,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: l10n.yourPassword,
+                errorText: _passwordError,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _isPasswordVisible
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () {
+                    setState(() => _isPasswordVisible = !_isPasswordVisible);
+                  },
+                ),
+              ),
+              onChanged: (_) {
+                if (_passwordError != null) {
+                  setState(() => _passwordError = null);
                 }
               },
               onSubmitted: (_) => _onConfirm(),
@@ -268,9 +362,8 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () =>
-              Navigator.of(context, rootNavigator: true).pop(false),
-          child: const Text('Cancel'),
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(null),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -278,7 +371,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           onPressed: _onConfirm,
-          child: const Text('Delete'),
+          child: Text(l10n.delete),
         ),
       ],
     );

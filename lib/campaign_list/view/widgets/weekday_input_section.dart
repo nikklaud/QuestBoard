@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quest_board/campaign_list/cubit/create_campaign_cubit.dart';
 import 'package:quest_board/campaign_list/view/widgets/weekday_card.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class WeekdayInputSection extends StatefulWidget {
   const WeekdayInputSection({super.key});
@@ -49,11 +50,12 @@ class _WeekdayInputSectionState extends State<WeekdayInputSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Days of Week',
+          l10n.daysOfWeek,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -67,7 +69,7 @@ class _WeekdayInputSectionState extends State<WeekdayInputSection> {
                 child: TextFormField(
                   controller: _controller,
                   decoration: InputDecoration(
-                    labelText: 'Day name',
+                    labelText: l10n.dayName,
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,
                     border: const OutlineInputBorder(
@@ -77,7 +79,7 @@ class _WeekdayInputSectionState extends State<WeekdayInputSection> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Required';
+                      return l10n.requiredField;
                     }
                     return null;
                   },
@@ -100,7 +102,7 @@ class _WeekdayInputSectionState extends State<WeekdayInputSection> {
           builder: (context, state) {
             if (state.daysOfWeek.isEmpty) {
               return Text(
-                'No days added yet',
+                l10n.noDaysAddedYet,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

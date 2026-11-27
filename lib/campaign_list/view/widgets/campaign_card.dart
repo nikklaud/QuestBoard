@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class CampaignCard extends StatelessWidget {
   final Campaign campaign;
@@ -22,12 +23,13 @@ class CampaignCard extends StatelessWidget {
 
   void _showPlayersDialog(BuildContext context) {
     final theme = Theme.of(context);
-    final ownerNickname = playerNicknames?[campaign.ownerId] ?? 'Owner';
+    final l10n = context.l10n;
+    final ownerNickname = playerNicknames?[campaign.ownerId] ?? l10n.owner;
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Players'),
+        title: Text(l10n.players),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView(
@@ -37,14 +39,14 @@ class CampaignCard extends StatelessWidget {
                 leading: Icon(Icons.star, color: theme.colorScheme.primary),
                 title: Text(ownerNickname),
                 trailing: Text(
-                  'Owner',
+                  l10n.owner,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
                 ),
               ),
               ...campaign.playerIds.map((playerId) {
-                final nickname = playerNicknames?[playerId] ?? 'Unknown';
+                final nickname = playerNicknames?[playerId] ?? l10n.unknown;
                 return ListTile(
                   leading: const Icon(Icons.person),
                   title: Text(nickname),
@@ -55,7 +57,7 @@ class CampaignCard extends StatelessWidget {
                             onRemovePlayer?.call(playerId);
                             Navigator.pop(context);
                           },
-                          tooltip: 'Remove player',
+                          tooltip: l10n.removePlayer,
                         )
                       : null,
                 );
@@ -66,7 +68,7 @@ class CampaignCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -76,6 +78,7 @@ class CampaignCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Material(
       color: Colors.transparent,
@@ -101,7 +104,7 @@ class CampaignCard extends StatelessWidget {
                         children: [
                           Text(
                             campaign.campaignName.isEmpty
-                                ? 'Unnamed Campaign'
+                                ? l10n.unnamedCampaign
                                 : campaign.campaignName,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -113,7 +116,7 @@ class CampaignCard extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             campaign.worldName.isEmpty
-                                ? 'Unknown World'
+                                ? l10n.unknownWorld
                                 : campaign.worldName,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -136,7 +139,7 @@ class CampaignCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Owner',
+                          l10n.owner,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w600,
@@ -166,7 +169,9 @@ class CampaignCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '${campaign.playerIds.length + 1} players',
+                                l10n.playersCount(
+                                  campaign.playerIds.length + 1,
+                                ),
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w500,
@@ -189,7 +194,7 @@ class CampaignCard extends StatelessWidget {
                                 Icons.person_add_outlined,
                                 size: 18,
                               ),
-                              label: const Text('Invite'),
+                              label: Text(l10n.invite),
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -204,7 +209,7 @@ class CampaignCard extends StatelessWidget {
                             child: FilledButton.icon(
                               onPressed: onEdit,
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text('Edit'),
+                              label: Text(l10n.edit),
                               style: FilledButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,

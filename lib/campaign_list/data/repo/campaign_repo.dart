@@ -114,6 +114,22 @@ class CampaignRepo implements AbstractCampaignRepo {
     }
   }
 
+  Future<void> _deleteReferencesInBatches(
+    List<DocumentReference<Map<String, dynamic>>> refs,
+  ) async {
+    const maxBatchSize = 450;
+    for (var i = 0; i < refs.length; i += maxBatchSize) {
+      final end = (i + maxBatchSize < refs.length)
+          ? i + maxBatchSize
+          : refs.length;
+      final batch = firebaseFirestore.batch();
+      for (final ref in refs.sublist(i, end)) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  }
+
   @override
   Future<void> deleteCampaign(String campaignId) async {
     try {
@@ -123,7 +139,7 @@ class CampaignRepo implements AbstractCampaignRepo {
       final campaign = await campaignRef.get();
       if (!campaign.exists) return;
 
-      final batch = firebaseFirestore.batch();
+      final refsToDelete = <DocumentReference<Map<String, dynamic>>>[];
 
       // Delete quests
       final questsSnapshot = await firebaseFirestore
@@ -131,7 +147,7 @@ class CampaignRepo implements AbstractCampaignRepo {
           .where('campaignId', isEqualTo: campaignId)
           .get();
       for (final doc in questsSnapshot.docs) {
-        batch.delete(doc.reference);
+        refsToDelete.add(doc.reference);
       }
 
       // Delete heroes
@@ -140,19 +156,21 @@ class CampaignRepo implements AbstractCampaignRepo {
           .where('campaignId', isEqualTo: campaignId)
           .get();
       for (final doc in heroesSnapshot.docs) {
-        batch.delete(doc.reference);
+        refsToDelete.add(doc.reference);
       }
 
-      // Delete campaign
-      batch.delete(campaignRef);
       final inviteCode = campaign.data()?['inviteCode'] as String?;
       if (inviteCode != null && inviteCode.isNotEmpty) {
-        batch.delete(
+        refsToDelete.add(
           firebaseFirestore.collection('campaignInvites').doc(inviteCode),
         );
       }
 
-      await batch.commit();
+      // Delete campaign last so Firestore security rules can verify ownership
+      // while deleting related quests, heroes, and invites.
+      refsToDelete.add(campaignRef);
+
+      await _deleteReferencesInBatches(refsToDelete);
       GetIt.I<Talker>().debug('Campaign and related data deleted: $campaignId');
     } catch (e) {
       GetIt.I<Talker>().error('Error deleting campaign: $e');

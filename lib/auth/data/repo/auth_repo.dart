@@ -133,11 +133,39 @@ class AuthRepo implements AbstractAuthRepo {
     await _firebaseAuth.signOut();
   }
 
+  Future<void> _deleteReferencesInBatches(
+    List<DocumentReference<Map<String, dynamic>>> refs,
+  ) async {
+    const maxBatchSize = 450;
+    for (var i = 0; i < refs.length; i += maxBatchSize) {
+      final end = (i + maxBatchSize < refs.length)
+          ? i + maxBatchSize
+          : refs.length;
+      final batch = _firebaseFirestore.batch();
+      for (final ref in refs.sublist(i, end)) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  }
+
   @override
-  Future<void> deleteAccount({required String nickname}) async {
+  Future<void> deleteAccount({
+    required String nickname,
+    required String password,
+  }) async {
     final authUser = _firebaseAuth.currentUser;
     if (authUser == null) {
       throw StateError('No signed-in user found');
+    }
+
+    final email = authUser.email;
+    if (email == null || email.isEmpty) {
+      throw StateError('Signed-in account does not have an email address');
+    }
+
+    if (password.trim().isEmpty) {
+      throw ArgumentError('Please enter your password');
     }
 
     final userRef = _firebaseFirestore.collection('users').doc(authUser.uid);
@@ -146,6 +174,14 @@ class AuthRepo implements AbstractAuthRepo {
     if (currentNickname == null || nickname.trim() != currentNickname) {
       throw ArgumentError('The nickname does not match');
     }
+
+    // Re-authenticate BEFORE deleting any Firestore data so that authUser.delete()
+    // cannot fail with requires-recent-login after profile/campaign data is gone.
+    final credential = EmailAuthProvider.credential(
+      email: email,
+      password: password,
+    );
+    await authUser.reauthenticateWithCredential(credential);
 
     // 1. Find and delete all campaigns owned by the user (along with quests, heroes, and invites)
     // so they are removed from storage and no longer visible to any players.
@@ -158,7 +194,7 @@ class AuthRepo implements AbstractAuthRepo {
       final campaignId = campaignDoc.id;
       final inviteCode = campaignDoc.data()['inviteCode'] as String?;
 
-      final batch = _firebaseFirestore.batch();
+      final refsToDelete = <DocumentReference<Map<String, dynamic>>>[];
 
       // Delete quests for this campaign
       final questsSnapshot = await _firebaseFirestore
@@ -166,7 +202,7 @@ class AuthRepo implements AbstractAuthRepo {
           .where('campaignId', isEqualTo: campaignId)
           .get();
       for (final questDoc in questsSnapshot.docs) {
-        batch.delete(questDoc.reference);
+        refsToDelete.add(questDoc.reference);
       }
 
       // Delete heroes for this campaign
@@ -175,20 +211,21 @@ class AuthRepo implements AbstractAuthRepo {
           .where('campaignId', isEqualTo: campaignId)
           .get();
       for (final heroDoc in heroesSnapshot.docs) {
-        batch.delete(heroDoc.reference);
+        refsToDelete.add(heroDoc.reference);
       }
 
       // Delete invite code if present
       if (inviteCode != null && inviteCode.isNotEmpty) {
-        batch.delete(
+        refsToDelete.add(
           _firebaseFirestore.collection('campaignInvites').doc(inviteCode),
         );
       }
 
-      // Delete the campaign document itself
-      batch.delete(campaignDoc.reference);
+      // Delete the campaign document last so Firestore security rules
+      // can verify ownership while deleting quests, heroes, and invites.
+      refsToDelete.add(campaignDoc.reference);
 
-      await batch.commit();
+      await _deleteReferencesInBatches(refsToDelete);
       GetIt.I<Talker>().debug(
         'Campaign and related data deleted for owned campaign: $campaignId',
       );
@@ -203,16 +240,7 @@ class AuthRepo implements AbstractAuthRepo {
     );
     await batch.commit();
 
-    try {
-      await authUser.delete();
-    } on FirebaseAuthException catch (error) {
-      if (error.code == 'requires-recent-login') {
-        throw StateError(
-          'For security, sign out and sign in again before deleting the account.',
-        );
-      }
-      rethrow;
-    }
+    await authUser.delete();
   }
 
   @override

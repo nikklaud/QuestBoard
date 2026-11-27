@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
+import 'package:quest_board/l10n/l10n.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class InviteCampaignSheet extends StatelessWidget {
@@ -13,14 +14,15 @@ class InviteCampaignSheet extends StatelessWidget {
   void _copyCode(BuildContext context) {
     Clipboard.setData(ClipboardData(text: campaign.inviteCode));
     GetIt.I<Talker>().debug('Copied invite code: ${campaign.inviteCode}');
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Invitation code copied to clipboard')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.invitationCodeCopied)));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return SafeArea(
       top: false,
       child: Container(
@@ -35,7 +37,7 @@ class InviteCampaignSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Invite to Campaign',
+                l10n.inviteToCampaign,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -57,7 +59,7 @@ class InviteCampaignSheet extends StatelessWidget {
                 backgroundColor: Colors.white,
               ),
               const SizedBox(height: 24),
-              Text('Invitation Code', style: theme.textTheme.labelLarge),
+              Text(l10n.invitationCode, style: theme.textTheme.labelLarge),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -81,7 +83,7 @@ class InviteCampaignSheet extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => _copyCode(context),
                 icon: const Icon(Icons.copy_outlined),
-                label: const Text('Copy Code'),
+                label: Text(l10n.copyCode),
               ),
             ],
           ),

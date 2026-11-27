@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quest_board/campaign_detail/data/model/quest.dart';
 import 'package:quest_board/campaign_list/data/model/campaign.dart';
+import 'package:quest_board/l10n/l10n.dart';
 
 class QuestListTile extends StatefulWidget {
   const QuestListTile({super.key, required this.quest, required this.campaign});
@@ -15,9 +16,9 @@ class QuestListTile extends StatefulWidget {
 class _QuestListTileState extends State<QuestListTile> {
   bool _expanded = false;
 
-  String _safeMonthName(int monthIndex) {
+  String _safeMonthName(BuildContext context, int monthIndex) {
     if (monthIndex < 0 || monthIndex >= widget.campaign.months.length) {
-      return 'Deleted';
+      return context.l10n.deleted;
     }
     return widget.campaign.months[monthIndex].name;
   }
@@ -34,8 +35,8 @@ class _QuestListTileState extends State<QuestListTile> {
           ),
           title: Text(widget.quest.title),
           subtitle: Text(
-            '${_safeMonthName(widget.quest.startMonthIndex)} ${widget.quest.startDayNumber} - '
-            '${_safeMonthName(widget.quest.endMonthIndex)} ${widget.quest.endDayNumber}',
+            '${_safeMonthName(context, widget.quest.startMonthIndex)} ${widget.quest.startDayNumber} - '
+            '${_safeMonthName(context, widget.quest.endMonthIndex)} ${widget.quest.endDayNumber}',
           ),
           trailing: Icon(
             _expanded ? Icons.expand_less : Icons.expand_more,

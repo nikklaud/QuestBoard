@@ -44,10 +44,12 @@ class LogoutRequest extends AuthBlocEvent {
 }
 
 class DeleteAccountRequest extends AuthBlocEvent {
-  DeleteAccountRequest({required this.nickname});
+  DeleteAccountRequest({required this.nickname, required this.password});
 
   final String nickname;
+  final String password;
 
   @override
+  // Never include credentials in equality/debug representations.
   List<Object?> get props => [nickname];
 }
