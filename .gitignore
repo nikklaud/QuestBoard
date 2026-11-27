@@ -43,17 +43,18 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
 /android/key.properties
 /android/*.jks
 /android/*.keystore
 /android/google-services.json
 /android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
 
 .opencode/
 .agents/
 
 # Dart/Flutter
-pubspec.lock
 .metadata
 
 # Firebase client configuration contains public project identifiers and is
