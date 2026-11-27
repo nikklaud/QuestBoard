@@ -1,16 +1,16 @@
+<div align="center">
+
+<img src="assets/logo/logo.png" alt="Quest Board Logo" width="120" />
+
 # ⚔️ Quest Board
 
-<div align="center">
+**A collaborative tabletop RPG campaign, custom calendar, and quest management companion app built with Flutter and Firebase.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.13+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
-[![CI / Tests](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
-
-<p align="center">
-  <b>A modern collaborative tabletop RPG campaign and quest management companion app built with Flutter and Firebase.</b>
-</p>
+[![Localization](https://img.shields.io/badge/Languages-EN%20%7C%20RU-6750A4?style=for-the-badge)](lib/l10n)
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/test.yml)
 
 </div>
 
@@ -18,64 +18,63 @@
 
 ## 📖 Overview
 
-**Quest Board** is designed for Game Masters and tabletop RPG players (D&D, Pathfinder, and custom homebrew worlds). It streamlines campaign organization, player management, quest logs, and party rosters—all synchronized in real-time. 
-
-With custom world calendar support, Game Masters can craft unique in-game calendars with custom months and weekdays, tracking quests and party timelines seamlessly.
+**Quest Board** is designed for Game Masters and tabletop RPG players running custom worlds or classic campaigns. It brings together campaign organization, player invitations, custom in-world calendars, quest timelines, and party rosters—all synchronized in real time via Cloud Firestore.
 
 ---
 
 ## ✨ Key Features
 
 - 🏰 **Campaign Management**
-  - Create and manage multiple tabletop campaigns as a Game Master or Player.
-  - Effortless party invitations via **QR code scanning** (`mobile_scanner`) or shareable invite codes.
-  - Manage active player lists and campaign ownership permissions.
+  - Create and manage campaigns as a **Game Master** (owner) or join as a **Player**.
+  - Instant party invitations via **QR code** (`qr_flutter` / `mobile_scanner`) or shareable invite codes, with manual entry fallback.
+  - Role-based access enforced by [Firestore Security Rules](firestore.rules): owners manage campaigns, quests, and heroes; players get read-only campaign access.
 
-- 🗓️ **Custom Fantasy Calendars**
-  - Define custom world calendars tailored to any fantasy universe.
-  - Support for arbitrary month lengths, custom names, and unique days of the week.
-  - Interactive calendar surface visualizing single-day and multi-day quests across months.
+- 🗓️ **Custom World Calendars**
+  - Define unique in-game calendars with custom month names, arbitrary month lengths, and custom days of the week.
+  - Interactive calendar grid displaying single-day and multi-day quests across repeating calendar cycles.
 
 - 📜 **Quest Tracking**
-  - Log, assign, and track quests with deadlines, status, and descriptions.
-  - Visual calendar badges showing quest scheduling and multi-day expedition timelines.
+  - Log quests with titles, descriptions, start/end dates, and assigned party heroes.
+  - Inspect daily quest lists and monthly event previews right from the calendar.
 
 - 🛡️ **Hero & Party Roster**
-  - Keep track of party members, character classes, and player assignments.
-  - Dedicated character management view per campaign.
+  - Track party characters and link them to players within each campaign.
 
-- 🔒 **Security & Authentication**
-  - Firebase Authentication (Email/Password) with secure session handling.
-  - Granular Firestore security rules ensuring private profiles and owner-only campaign mutations.
-  - Full in-app **Account Deletion** with automated cascading cleanup of owned campaigns, quests, heroes, and invite codes.
+- 🌐 **Localization & Themes**
+  - Full **English** and **Russian** UI localization (`flutter_localizations` + `gen-l10n`) with persistent language selection and system locale detection.
+  - Material 3 **Light** and **Dark** themes saved locally via `SharedPreferences`.
 
-- 🌓 **Themes & UI**
-  - Elegant Material 3 Dark and Light themes with persistent preferences.
-  - Clean and responsive design optimized for mobile screens.
+- 🔒 **Authentication & Account Security**
+  - Email/Password authentication with Firebase Auth and startup session routing (`/splash` → `/` or `/login`).
+  - Granular Firestore rules separating private user profiles (`users`) from public nicknames (`publicProfiles`).
+  - In-app **Account Deletion** with password re-authentication and automated batched cleanup of owned campaigns, quests, heroes, and invite codes.
 
 ---
 
 ## 🏗️ Architecture & Tech Stack
 
+The project follows a **Feature-First** architecture (`bloc`/`cubit`, `data/model/`, `data/repo/`, `view/`); see [ARCHITECTURE.md](ARCHITECTURE.md) for conventions.
+
 ```mermaid
 flowchart TD
-    UI["Flutter UI (Widgets / Pages / Sheets)"] --> State["State Management (Bloc / Cubit)"]
+    UI["Flutter UI (Pages / Sheets / Widgets)"] --> State["State Management (AuthBloc, ThemeCubit, LocaleCubit, Feature Cubits)"]
     State --> Repos["Repositories (Auth, Campaign, Quest, Hero, Settings)"]
     Repos --> DI["Service Locator (GetIt)"]
     Repos --> Backend["Firebase (Auth & Cloud Firestore)"]
-    State --> Router["Routing (GoRouter with Auth Redirects)"]
-    State --> Log["Diagnostics (Talker Logger)"]
+    State --> Router["Navigation (GoRouter + Auth Redirects)"]
+    State --> Log["Logging (Talker)"]
 ```
 
-| Layer | Library / Tool | Description |
+| Layer | Package / Tool | Purpose |
 |---|---|---|
-| **Framework** | [Flutter](https://flutter.dev) | Cross-platform UI toolkit |
-| **State Management** | [`flutter_bloc`](https://pub.dev/packages/flutter_bloc) | Predictable BLoC & Cubit pattern |
-| **Dependency Injection** | [`get_it`](https://pub.dev/packages/get_it) | Fast service locator |
-| **Navigation** | [`go_router`](https://pub.dev/packages/go_router) | Declarative routing & auth redirects |
-| **Backend & Cloud** | [`firebase_auth`](https://pub.dev/packages/firebase_auth), [`cloud_firestore`](https://pub.dev/packages/cloud_firestore) | Authentication & real-time database |
-| **QR Code Engine** | [`qr_flutter`](https://pub.dev/packages/qr_flutter), [`mobile_scanner`](https://pub.dev/packages/mobile_scanner) | Generation & camera scanning |
-| **Logging** | [`talker_flutter`](https://pub.dev/packages/talker_flutter) | Structured logging & error inspection |
+| **Framework** | `flutter` | Cross-platform mobile UI (Android & iOS) |
+| **State Management** | `flutter_bloc`, `equatable` | Predictable BLoC & Cubit state management |
+| **Dependency Injection** | `get_it` | Service locator for repositories & logger |
+| **Routing** | `go_router` | Declarative routing and auth redirect guards |
+| **Backend** | `firebase_auth`, `cloud_firestore` | Authentication & real-time cloud database |
+| **Localization** | `flutter_localizations`, `intl` | EN / RU ARB translations (`l10n.yaml`) |
+| **QR & Links** | `qr_flutter`, `mobile_scanner`, `url_launcher` | Invite QR generation/scanning & external links |
+| **Preferences & Logs** | `shared_preferences`, `talker_flutter` | Local theme/locale persistence & diagnostics |
 
 ---
 
@@ -83,26 +82,22 @@ flowchart TD
 
 ```text
 lib/
-├── auth/                    # Authentication feature (Login, Register, AppUser, AuthBloc, AuthRepo)
-│   ├── bloc/                # AuthBloc events and states
-│   ├── data/                # User models and authentication repositories
-│   └── view/                # Login and Registration pages
-├── campaign_detail/         # Campaign detail view (Calendar & Heroes roster)
-│   ├── cubit/               # CampaignDetailCubit and state
-│   ├── data/                # Models (Quest, Hero) and repositories
-│   └── view/                # Calendar page, Heroes page, and interactive widgets
-├── campaign_list/           # Main campaign dashboard (Owned & Joined campaigns)
-│   ├── cubit/               # CampaignListCubit, CreateCampaignCubit, JoinCampaignCubit
-│   ├── data/                # Models (Campaign, CustomMonth, DayOfWeek) and repository
-│   └── view/                # CampaignListPage, bottom sheets, and cards
-├── settings/                # User & app settings
-│   ├── cubit/               # ThemeCubit
-│   ├── data/                # Settings repository (SharedPreferences)
-│   └── view/                # SettingsPage (Theme switch, Account deletion)
-├── theme/                   # Material 3 light and dark theme definitions
-├── firebase_options.dart    # FlutterFire generated configuration
-├── main.dart                # App entrypoint and DI registrations
-└── router.dart              # GoRouter configuration and auth guards
+├── auth/                    # Authentication (AuthBloc, AppUser, AuthRepo, Login/Registration pages)
+├── campaign_detail/         # Campaign workspace (Calendar, Quests, Heroes roster, CampaignDetailCubit)
+├── campaign_list/           # Dashboard (Owned & Joined campaigns, Create/Edit/Invite/QR sheets)
+├── l10n/                    # Localization ARB files (EN/RU) and generated delegates
+├── settings/                # App settings (ThemeCubit, LocaleCubit, SettingsPage, Account deletion)
+├── theme/                   # Material 3 lightTheme and darkTheme
+├── firebase_options.dart    # FlutterFire configuration
+├── legal_links.dart         # Privacy Policy launcher helper
+├── main.dart                # App entrypoint and GetIt DI setup
+└── router.dart              # GoRouter configuration and auth redirect guard
+
+test/
+├── calendar/                # Month offset and quest cell placement tests
+├── models/                  # Model serialization & date parsing tests
+├── router/                  # Auth redirect guard unit tests
+└── settings/                # SettingsPage, language switch, and account deletion widget tests
 ```
 
 ---
@@ -111,80 +106,52 @@ lib/
 
 ### Prerequisites
 
-- **Flutter SDK**: `^3.47.0` (Dart `^3.13.0`)
-- **Android Studio** or **VS Code** with Flutter extensions
-- **Firebase Project**: Configured with Authentication (Email/Password) and Cloud Firestore
+- **Flutter SDK**: `^3.47.4` (Dart `^3.13.3`)
+- **Firebase Project**: Configured with Email/Password Auth and Cloud Firestore (`dndquestboard` by default)
 
-### 1. Clone the repository
+### Setup & Run
 
 ```bash
+# 1. Clone the repository
 git clone https://github.com/nikklaud/QuestBoard.git
 cd QuestBoard
-```
 
-### 2. Install dependencies
-
-```bash
+# 2. Install dependencies and generate localizations
 flutter pub get
-```
+flutter gen-l10n
 
-### 3. Firebase Configuration
-
-If you want to connect your own Firebase instance:
-1. Install [FlutterFire CLI](https://firebase.flutter.dev/docs/cli/):
-   ```bash
-   dart pub global activate flutterfire_cli
-   ```
-2. Run configuration:
-   ```bash
-   flutterfire configure
-   ```
-3. Deploy Firestore security rules:
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
-
-### 4. Run the application
-
-```bash
-# Run in debug mode on connected device / emulator
+# 3. Run the app on an Android/iOS device or emulator
 flutter run
-
-# Run on Android with specific flavor/release
-flutter run --release
 ```
+
+### Firebase & Release Setup
+
+- Re-configure Firebase if needed: `flutterfire configure`
+- Deploy Firestore security rules: `firebase deploy --only firestore:rules`
+- Build Android release App Bundle (requires `android/key.properties`):
+  ```bash
+  flutter build appbundle --release
+  ```
 
 ---
 
-## 🧪 Testing & Code Quality
+## 🧪 Testing & CI
 
-The project includes unit tests for calendar algorithms and model parsing, as well as widget tests for user flows:
+Every push and pull request runs automated checks via **GitHub Actions** ([`.github/workflows/test.yml`](.github/workflows/test.yml)):
 
 ```bash
-# Run all unit and widget tests
-flutter test
+# Verify formatting
+dart format --output=none --set-exit-if-changed .
 
-# Run static analysis (linter)
+# Run static analysis
 flutter analyze
 
-# Format codebase according to Dart style guide
-dart format .
+# Run all unit and widget tests
+flutter test
 ```
 
 ---
 
-## 🤖 Continuous Integration
+## 📄 Privacy
 
-Automated testing is configured via **GitHub Actions** ([`.github/workflows/test.yml`](.github/workflows/test.yml)).
-
-Every commit and pull request runs:
-1. **Dependency check:** `flutter pub get`
-2. **Formatting verification:** `dart format --output=none --set-exit-if-changed .`
-3. **Static analysis:** `flutter analyze`
-4. **Test suite:** `flutter test`
-
----
-
-## 📜 License
-
-This project is open-source and available under the [MIT License](LICENSE).
+- [Privacy Policy & Account Deletion](https://plucky-girdle-85e.notion.site/Quest-Board-Privacy-Policy-Account-Deletion-425628cfc3a380d99a67d8558b674215)
